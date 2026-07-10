@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宇宙訊息拉霸機</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;600&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-1:#14131A;
+    --bg-2:#1E1D26;
+    --panel:#D9B7AE;
+    --panel-dark:#B98A80;
+    --sage:#9CA893;
+    --dusty-blue:#8FA3AD;
+    --dusty-rose:#C9A9A6;
+    --muted-gold:#C9B48C;
+    --gold-bright:#E4C97A;
+    --cream:#EFE9E1;
+    --ink:#3F3A35;
+    --muted:#8B8578;
+    --gold-deep:#B8912E;
+    --gold-light:#E8C766;
+    --cabinet-dark:#1C1A22;
+    --lever-red:#C43B33;
+    --pink-glow:#E8A6C0;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; min-height:100%;
+    background: radial-gradient(ellipse at 15% 8%, rgba(201,180,140,0.06), transparent 45%), linear-gradient(180deg,var(--bg-1),var(--bg-2));
+    color:var(--cream);
+    font-family:"Noto Sans TC",sans-serif;
+    overflow-x:hidden;
+    position:relative;
+  }
+  .stage{
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:56px 20px 70px;
+    position:relative; z-index:2;
+  }
+
+  /* ---------- background scene ---------- */
+  .scene{ position:fixed; inset:0; overflow:hidden; z-index:0; pointer-events:none; }
+  .moon{ position:absolute; top:2%; right:0%; width:348px; height:348px; border-radius:50%;
+    background:
+      radial-gradient(circle at 28% 22%, rgba(255,255,255,.3), transparent 9%),
+      radial-gradient(circle at 60% 40%, rgba(0,0,0,.16), transparent 11%),
+      radial-gradient(circle at 40% 62%, rgba(0,0,0,.14), transparent 13%),
+      radial-gradient(circle at 68% 68%, rgba(0,0,0,.12), transparent 10%),
+      radial-gradient(circle at 20% 55%, rgba(0,0,0,.1), transparent 12%),
+      radial-gradient(circle at 35% 30%, var(--gold-bright), var(--muted-gold) 60%, #9c8c63 100%);
+    opacity:.9; box-shadow:0 0 70px rgba(228,201,122,0.2); }
+  .cloud{ position:absolute; opacity:.16; }
+  .cloud svg{ display:block; }
+  .cloud svg *{ fill:var(--cream); }
+  .cloud1{ top:18%; left:-16%; animation:drift 52s linear infinite; }
+  .cloud2{ top:32%; left:-20%; animation:drift 70s linear infinite 9s; }
+  .cloud3{ top:47%; left:-18%; animation:drift 58s linear infinite 4s; }
+  .cloud4{ top:60%; left:-24%; animation:drift 76s linear infinite 16s; }
+  .cloud5{ top:72%; left:-14%; animation:drift 64s linear infinite 24s; }
+  @keyframes drift{ from{ transform:translateX(0);} to{ transform:translateX(130vw);} }
+  .stars span{ position:absolute; width:2.5px; height:2.5px; border-radius:50%; background:var(--gold-bright); opacity:.5; animation:twinkle 3.4s ease-in-out infinite; }
+  @keyframes twinkle{ 0%,100%{opacity:.12; transform:scale(1);} 50%{opacity:.85; transform:scale(1.7);} }
+  .shooting{ position:absolute; width:2px; height:2px; background:var(--gold-bright); border-radius:50%; opacity:0; }
+  .shooting::before{ content:""; position:absolute; top:0; left:0; width:90px; height:1px; background:linear-gradient(90deg, var(--gold-bright), transparent); transform-origin:left center; }
+
+  .eyebrow{ font-family:"Cormorant Garamond",serif; font-style:italic; font-weight:500; letter-spacing:.32em; text-transform:uppercase; font-size:13px; margin-bottom:10px;
+    background:linear-gradient(90deg, var(--gold-deep) 0%, var(--gold-light) 15%, #fff3cf 25%, var(--gold-light) 35%, var(--gold-deep) 50%, var(--gold-deep) 100%);
+    background-size:250% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation:shimmer 3.4s linear infinite; }
+  @keyframes shimmer{ to{ background-position:-250% center; } }
+  h1{ font-family:"Noto Serif TC",serif; font-weight:700; font-size:clamp(26px,6vw,40px); letter-spacing:.08em; margin:0 0 6px;
+    background:linear-gradient(180deg,var(--gold-bright),var(--muted-gold)); -webkit-background-clip:text; background-clip:text; color:transparent; text-align:center; }
+  .subtitle{ font-size:14px; color:var(--muted); margin-bottom:12px; text-align:center; }
+  .pulls-left{ font-size:12px; color:var(--gold-light); letter-spacing:.05em; margin-bottom:24px; text-align:center; }
+
+  .dome{ position:absolute; top:-96px; left:50%; transform:translateX(-50%); width:76%; height:66px;
+    background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.01));
+    border:4px solid var(--pink-glow); border-bottom:none; border-radius:110px 110px 0 0; overflow:hidden;
+    box-shadow:0 0 10px rgba(232,166,192,.45); }
+  .capsule{ position:absolute; border-radius:50%; box-shadow:inset -2px -2px 4px rgba(0,0,0,.25), inset 2px 2px 4px rgba(255,255,255,.25); animation:capsuleFloat 3s ease-in-out infinite; }
+  @keyframes capsuleFloat{ 0%,100%{ transform:translateY(0) translateX(0); } 50%{ transform:translateY(-5px) translateX(2px); } }
+  .dome-glass{ position:absolute; inset:0; background:linear-gradient(160deg, rgba(255,255,255,.28), rgba(255,255,255,0) 45%); pointer-events:none; }
+  .chute{ margin:16px auto 0; width:64%; height:24px; background:var(--cabinet-dark); border:3px solid var(--pink-glow); border-radius:0 0 12px 12px; position:relative; overflow:hidden;
+    box-shadow:0 0 8px rgba(232,166,192,.4); }
+  .chute-item{ position:absolute; left:50%; top:-14px; width:14px; height:14px; border-radius:50%; transform:translateX(-50%);
+    background:radial-gradient(circle at 32% 26%, var(--gold-light), var(--gold-deep) 70%); opacity:0; }
+  .chute-item.slide{ animation:slideOut 2.2s ease-in; }
+  @keyframes slideOut{ 0%{ transform:translateX(-50%) translateY(-14px); opacity:0; } 18%{ opacity:1; } 65%{ transform:translateX(-50%) translateY(14px); opacity:1; } 100%{ transform:translateX(-50%) translateY(30px); opacity:0; } }
+
+  /* ---------- machine (toy cabinet look) ---------- */
+  .machine-wrap{ display:flex; align-items:center; gap:22px; margin-top:70px; }
+  .machine{ background:linear-gradient(160deg,var(--panel),var(--panel-dark)); border-radius:22px; padding:40px 22px 34px;
+    border:5px solid var(--pink-glow); position:relative; animation:bodyGlow 2.8s ease-in-out infinite; }
+  @keyframes bodyGlow{ 0%,100%{ box-shadow:0 22px 50px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.2), 0 0 8px rgba(232,166,192,.4); }
+    50%{ box-shadow:0 22px 50px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.2), 0 0 20px rgba(232,166,192,.85); } }
+  .hood{ position:absolute; top:-28px; left:50%; transform:translateX(-50%); width:72%; height:34px;
+    background:linear-gradient(160deg,var(--cabinet-dark),#0d0c10); border:5px solid var(--pink-glow); border-bottom:none;
+    border-radius:14px 14px 0 0; display:flex; align-items:center; justify-content:center; gap:9px;
+    box-shadow:0 0 12px rgba(232,166,192,.5); }
+  .bulb{ width:7px; height:7px; border-radius:50%; background:var(--gold-light); box-shadow:0 0 6px rgba(232,199,102,.8); animation:twinkle 2.2s ease-in-out infinite; }
+  .bulb:nth-child(2){ animation-delay:.25s; } .bulb:nth-child(3){ animation-delay:.5s; } .bulb:nth-child(4){ animation-delay:.75s; } .bulb:nth-child(5){ animation-delay:1s; }
+  .feet{ position:absolute; bottom:-12px; left:50%; transform:translateX(-50%); display:flex; gap:64px; }
+  .feet span{ width:18px; height:14px; background:var(--panel-dark); border:3px solid var(--pink-glow); border-top:none; border-radius:0 0 7px 7px; box-shadow:0 0 6px rgba(232,166,192,.4); }
+  .reels{ display:flex; gap:10px; background:var(--bg-1); padding:12px; border-radius:12px; border:4px solid var(--pink-glow); box-shadow:inset 0 4px 14px rgba(0,0,0,0.5), 0 0 10px rgba(232,166,192,.4); position:relative; }
+  .payline{ position:absolute; left:8px; right:8px; top:50%; height:3px; transform:translateY(-50%);
+    background:linear-gradient(90deg, transparent, var(--gold-light), transparent); box-shadow:0 0 6px rgba(232,199,102,.6); pointer-events:none; }
+  .reel-window{ width:78px; height:90px; overflow:hidden; border-radius:6px;
+    background:linear-gradient(180deg, rgba(0,0,0,.4), rgba(255,255,255,.03) 50%, rgba(0,0,0,.4)); position:relative; }
+  .reel-window::after{ content:""; position:absolute; inset:0; box-shadow: inset 0 12px 10px -6px rgba(0,0,0,.6), inset 0 -12px 10px -6px rgba(0,0,0,.6); pointer-events:none; }
+  .reel-strip{ display:flex; flex-direction:column; }
+  .tile{ width:78px; height:90px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .tile svg{ width:40px; height:40px; }
+
+  /* lever = red ball on black bar, like a classic slot machine handle */
+  .lever{ display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:10px; }
+  .lever-track{ width:16px; height:150px; background:linear-gradient(180deg,#E9C3B4,#C9974F); border:2px solid var(--gold-light); border-radius:8px; position:relative;
+    box-shadow:inset 0 0 6px rgba(0,0,0,.3), 0 0 6px rgba(232,199,102,.4); animation:leverGlow 2.6s ease-in-out infinite; }
+  @keyframes leverGlow{ 0%,100%{ box-shadow:inset 0 0 6px rgba(0,0,0,.6), 0 0 5px rgba(232,199,102,.3); } 50%{ box-shadow:inset 0 0 6px rgba(0,0,0,.6), 0 0 12px rgba(232,199,102,.75); } }
+  .lever-track::after{ content:""; position:absolute; bottom:-16px; left:50%; transform:translateX(-50%); width:32px; height:18px;
+    background:var(--cabinet-dark); border:3px solid var(--gold-deep); border-radius:8px; }
+  .orb{ position:absolute; left:50%; top:2px; width:44px; height:44px; transform:translate(-50%,0); border-radius:50%;
+    background:radial-gradient(circle at 32% 26%, #F7DDC6, #D9A05C 55%, #B07C3C 100%);
+    border:3px solid var(--gold-light);
+    box-shadow:0 6px 14px rgba(0,0,0,.35), inset 0 0 12px rgba(232,199,102,0.3);
+    transition:top .35s cubic-bezier(.34,1.56,.64,1); cursor:pointer; overflow:hidden; }
+  .orb::after{ content:""; position:absolute; top:6px; left:9px; width:12px; height:8px; border-radius:50%;
+    background:rgba(255,255,255,0.4); filter:blur(1px); }
+  .orb span{ position:absolute; width:4px; height:4px; border-radius:50%; background:#FFF6E5; opacity:.9; animation:dust 3.6s ease-in-out infinite; }
+  @keyframes dust{ 0%{ transform:translate(4px,30px) scale(.6); opacity:0; } 30%{opacity:.9;} 100%{ transform:translate(24px,6px) scale(1.1); opacity:0; } }
+  .lever-track.pulled .orb{ top:118px; }
+  .lever-label{ font-size:11px; letter-spacing:.15em; color:var(--muted); }
+
+  /* result card */
+  .card-slot{ margin-top:32px; min-height:150px; width:min(480px,90vw); display:flex; align-items:center; justify-content:center; }
+  .card{ width:100%; background:linear-gradient(180deg,var(--cream),#E4DCCF); color:var(--ink); border-radius:16px; padding:26px 28px; text-align:center;
+    border:2px solid var(--gold-light);
+    opacity:0; transform:translateY(14px) scale(.97); transition:opacity .55s ease, transform .55s cubic-bezier(.2,.8,.3,1), box-shadow .6s ease;
+    animation:cardGlow 3s ease-in-out infinite; }
+  @keyframes cardGlow{
+    0%,100%{ box-shadow:0 16px 40px rgba(0,0,0,0.35), 0 0 10px rgba(232,199,102,.4), 0 0 26px rgba(232,166,192,.25); }
+    50%{ box-shadow:0 16px 40px rgba(0,0,0,0.35), 0 0 16px rgba(232,199,102,.7), 0 0 38px rgba(232,166,192,.45); }
+  }
+  .card.show{ opacity:1; transform:translateY(0) scale(1); }
+  .card-text-zh{ font-family:"Noto Serif TC",serif; font-weight:500; font-size:16.5px; line-height:1.85; }
+  .card-text-en{ font-family:"Cormorant Garamond",serif; font-style:italic; font-size:14px; line-height:1.6; color:#7A7266; margin-top:10px; }
+
+  .win-banner{ margin-top:18px; font-family:"Noto Serif TC",serif; font-weight:700; font-size:16px; color:var(--gold-bright);
+    text-align:center; opacity:0; transition:opacity .6s ease; text-shadow:0 0 14px rgba(228,201,122,0.5); }
+  .win-banner.show{ opacity:1; }
+
+  /* gold dust overlay */
+  .dust-particle{ position:fixed; top:-3vh; border-radius:50%; background:var(--gold-bright); pointer-events:none; z-index:50;
+    box-shadow:0 0 6px rgba(228,201,122,0.7); animation:fall linear forwards; }
+  @keyframes fall{ to{ transform:translateY(106vh) translateX(var(--drift,0px)) rotate(180deg); opacity:0; } }
+
+  @media (max-width:420px){ .reel-window{ width:60px; } .tile{ width:60px; } }
+  @media (prefers-reduced-motion: reduce){ .reel-strip{ transition:none !important; } .card{ transition:opacity .2s ease; } .dust-particle{ animation:none; display:none; } }
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="moon"></div>
+  <div class="cloud cloud1"><svg viewBox="0 0 120 50" width="150" height="62"><ellipse cx="60" cy="34" rx="55" ry="13"/><circle cx="34" cy="24" r="17"/><circle cx="64" cy="15" r="21"/><circle cx="90" cy="26" r="14"/></svg></div>
+  <div class="cloud cloud2"><svg viewBox="0 0 130 46" width="150" height="53"><ellipse cx="65" cy="32" rx="52" ry="10"/><circle cx="26" cy="24" r="13"/><circle cx="52" cy="16" r="17"/><circle cx="78" cy="19" r="15"/><circle cx="102" cy="26" r="10"/></svg></div>
+  <div class="cloud cloud3"><svg viewBox="0 0 120 50" width="130" height="54"><ellipse cx="60" cy="34" rx="55" ry="13"/><circle cx="34" cy="24" r="17"/><circle cx="64" cy="15" r="21"/><circle cx="90" cy="26" r="14"/></svg></div>
+  <div class="cloud cloud4"><svg viewBox="0 0 110 44" width="110" height="44"><ellipse cx="55" cy="30" rx="42" ry="8.5"/><circle cx="26" cy="20" r="11"/><circle cx="48" cy="13" r="14"/><circle cx="70" cy="16" r="12"/><circle cx="88" cy="22" r="9"/></svg></div>
+  <div class="cloud cloud5"><svg viewBox="0 0 100 40" width="120" height="48"><ellipse cx="50" cy="26" rx="38" ry="8"/><circle cx="24" cy="18" r="10"/><circle cx="44" cy="11" r="13"/><circle cx="66" cy="15" r="11"/></svg></div>
+  <div class="stars" id="stars"></div>
+</div>
+
+<div class="stage">
+  <div class="eyebrow">Cosmic message</div>
+  <div class="subtitle">拉一下,讓宇宙給你一句此刻需要的話</div>
+  <div class="pulls-left" id="pullsLeft">今天還可以抽 3 次</div>
+
+  <div class="machine-wrap">
+    <div class="machine">
+      <div class="dome">
+        <div class="capsule" style="width:26px;height:26px;left:8%;top:14px;animation-duration:2.6s;animation-delay:0s;background:radial-gradient(circle at 32% 26%, var(--gold-light), var(--gold-deep));"></div>
+        <div class="capsule" style="width:22px;height:22px;left:24%;top:26px;animation-duration:3.2s;animation-delay:.4s;background:radial-gradient(circle at 32% 26%, var(--dusty-rose), #9c7570);"></div>
+        <div class="capsule" style="width:28px;height:28px;left:40%;top:10px;animation-duration:2.9s;animation-delay:.8s;background:radial-gradient(circle at 32% 26%, var(--sage), #6f7d63);"></div>
+        <div class="capsule" style="width:24px;height:24px;left:57%;top:24px;animation-duration:3.4s;animation-delay:.2s;background:radial-gradient(circle at 32% 26%, var(--dusty-blue), #5f7986);"></div>
+        <div class="capsule" style="width:26px;height:26px;left:73%;top:12px;animation-duration:2.7s;animation-delay:.6s;background:radial-gradient(circle at 32% 26%, var(--cream), #b8ac98);"></div>
+        <div class="capsule" style="width:20px;height:20px;left:88%;top:28px;animation-duration:3.1s;animation-delay:1s;background:radial-gradient(circle at 32% 26%, var(--gold-light), var(--gold-deep));"></div>
+        <div class="dome-glass"></div>
+      </div>
+      <div class="hood">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      </div>
+      <div class="reels" id="reels">
+        <div class="reel-window"><div class="reel-strip" id="strip0"></div></div>
+        <div class="reel-window"><div class="reel-strip" id="strip1"></div></div>
+        <div class="reel-window"><div class="reel-strip" id="strip2"></div></div>
+        <div class="payline"></div>
+      </div>
+      <div class="chute"><div class="chute-item" id="chuteItem"></div></div>
+      <div class="feet"><span></span><span></span></div>
+    </div>
+    <div class="lever" aria-hidden="true">
+      <div class="lever-label">PULL</div>
+      <div class="lever-track" id="leverTrack">
+        <div class="orb" id="orb">
+          <span style="left:8px; top:24px; animation-delay:0s"></span>
+          <span style="left:14px; top:18px; animation-delay:.8s"></span>
+          <span style="left:6px; top:12px; animation-delay:1.6s"></span>
+          <span style="left:18px; top:8px; animation-delay:2.4s"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-slot">
+    <div class="card" id="card">
+      <div class="card-text-zh" id="cardZh"></div>
+      <div class="card-text-en" id="cardEn"></div>
+    </div>
+  </div>
+  <div class="win-banner" id="winBanner">請相信宇宙安排,你將會得到你想要的!</div>
+</div>
+
+<script>
+// ---------- background stars ----------
+const starsWrap = document.getElementById('stars');
+for(let i=0;i<36;i++){
+  const s = document.createElement('span');
+  s.style.left = Math.random()*100+'%';
+  s.style.top = Math.random()*70+'%';
+  s.style.animationDelay = (Math.random()*3.4)+'s';
+  s.style.animationDuration = (2.6+Math.random()*2)+'s';
+  starsWrap.appendChild(s);
+}
+function spawnShootingStar(){
+  const el = document.createElement('div');
+  el.className = 'shooting';
+  const top = Math.random()*35+3, angle = 15+Math.random()*12;
+  el.style.top = top+'%'; el.style.left = '-8%';
+  el.style.transform = `rotate(${angle}deg) translateX(0)`;
+  el.style.transition = 'opacity 1.8s ease-in-out, transform 1.8s linear';
+  document.querySelector('.scene').appendChild(el);
+  requestAnimationFrame(()=>{
+    el.style.opacity = '1';
+    el.style.transform = `rotate(${angle}deg) translateX(130vw)`;
+  });
+  setTimeout(()=>{ el.style.opacity='0'; }, 1500);
+  setTimeout(()=> el.remove(), 2000);
+}
+setInterval(spawnShootingStar, 3000);
+
+// ---------- icons: planet symbols ----------
+const icons = {
+  saturn: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#E8B84B"/><circle cx="15" cy="10" r="7" fill="#D9622A" opacity=".55"/><ellipse cx="12" cy="12" rx="11" ry="2.6" transform="rotate(-18 12 12)" fill="none" stroke="#E8D9B8" stroke-width="1.2" opacity=".7"/></svg>',
+  moon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#EDE6D6"/><circle cx="14" cy="11" r="6.5" fill="#8FA8C9" opacity=".6"/></svg>',
+  earth: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#2E3A66"/><circle cx="9" cy="10" r="7" fill="#5A6FA8" opacity=".55"/><ellipse cx="12" cy="12" rx="11" ry="2.4" transform="rotate(-16 12 12)" fill="none" stroke="#9FD6D0" stroke-width="1.1" opacity=".7"/></svg>',
+  sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#E0562C"/><circle cx="9" cy="10" r="7" fill="#F2A23A" opacity=".6"/></svg>',
+  comet: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#5B3350"/><circle cx="15" cy="9" r="6.5" fill="#8A4E63" opacity=".6"/></svg>',
+  cluster: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#3B3F73"/><circle cx="9" cy="14" r="6.5" fill="#6B6FA0" opacity=".5"/><ellipse cx="12" cy="12" rx="11" ry="2.4" transform="rotate(14 12 12)" fill="none" stroke="#E0A15C" stroke-width="1.2" opacity=".75"/></svg>'
+};
+const iconKeys = Object.keys(icons);
+
+// ---------- messages ----------
+const messages = [
+["宇宙的排列,都是為了讓你走向更適合你的地方——那些你放不下的,終將在時間裡找到它該去的位置。","Everything in the universe is arranged for a reason — what you can't yet release will find its place in time."],
+["你以為的失去,其實是宇宙在幫你騰出手,好讓你能接住即將到來的東西。","What feels like loss is often the universe clearing your hands for what's coming next."],
+["有些關係的結束,不是遺憾,是宇宙在替你關上一扇不再適合的門,好讓另一扇打開。","Some endings aren't tragedies — they're the universe closing a door that no longer fits, so another can open."],
+["放下不代表你輸了,是你終於相信,自己值得一段不用用力抓住的關係。","Letting go doesn't mean you lost — it means you finally believe you deserve a bond you don't have to grip so tightly."],
+["你走的每一步,都在悄悄改變你能抵達的地方——相信這份累積,它從未白費。","Every step you take quietly reshapes where you can go — trust that nothing you've built is wasted."],
+["你不需要等到準備好才開始,宇宙的安排,往往在你邁出去的那一刻才顯現意義。","You don't need to feel ready to begin — meaning often reveals itself only after you move."],
+["你懷疑自己的那些時刻,其實正是你在成長邊界上——不舒服,才代表你正在往前。","The moments you doubt yourself are often exactly where you're growing — discomfort means you're moving forward."],
+["你不必比誰都亮,只需要記得自己本來就有光。","You don't need to outshine anyone — you only need to remember the light was always yours."],
+["你身上那些還沒被理解的部分,不是缺陷,是尚未被讀懂的篇章。","The parts of you that feel misunderstood aren't flaws — they're chapters no one has read yet."],
+["你不需要成為誰的答案,你本身就已經是一個完整的問題與解答。","You don't need to be anyone's answer — you are already a whole question and its resolution."],
+["你身上那些矛盾的部分,不需要被統一,它們本來就可以同時存在,那才是完整的你。","The contradictions in you don't need resolving — they can coexist, and that coexistence is what makes you whole."],
+["你花了很久才學會善待自己,這份溫柔值得被繼續練習,而不是被急著檢討。","It took you a long time to learn to be kind to yourself — that kindness deserves practice, not scrutiny."],
+["情緒像潮水,來的時候不必抵抗,它自然會退回它該去的地方,留下更清澈的你。","Emotions move like tides — let them come, and they'll recede on their own, leaving you clearer than before."],
+["改變之所以讓人不安,是因為它正在把你帶往一個你還不認識、但終將屬於你的自己。","Change unsettles you because it's leading you toward a version of yourself you haven't met yet — but will."],
+["你不需要立刻整理好情緒才能繼續前進,允許自己帶著它,一邊走一邊消化。","You don't have to sort out your feelings before moving forward — you can carry them and process as you go."],
+["每一次的崩潰,其實都是舊的自己在鬆動,好讓新的空間長出來。","Every breakdown is often just an old version of you loosening its grip, making room for something new to grow."],
+["你所渴望的,正在用你意想不到的方式排列組合,等待在對的時間出現。","What you long for is already assembling itself, in ways you can't yet see, waiting for the right moment."],
+["宇宙不會忘記你曾經付出的溫柔,它只是選擇用另一種方式,把好的還給你。","The universe doesn't forget the kindness you've given — it simply returns it in a different form."],
+["你等待的答案,可能不會用你預期的樣子出現,但它會用更適合你的方式抵達。","The answer you're waiting for may not arrive as expected — but it will arrive in the form that fits you best."],
+["你值得的那些好事,正在你看不見的地方一點一點成形,耐心一點,它們正在路上。","The good things you deserve are quietly taking shape where you can't see — be patient, they're on their way."]
+];
+
+// ---------- reel strips ----------
+const TILE_H = 90, CYCLES = 5;
+const reelStrips = [document.getElementById('strip0'), document.getElementById('strip1'), document.getElementById('strip2')];
+const sequences = [[],[],[]];
+reelStrips.forEach((strip, ri)=>{
+  let html = '';
+  for(let c=0;c<CYCLES;c++){
+    const order = [...iconKeys].sort(()=>Math.random()-0.5);
+    order.forEach(k=>{ sequences[ri].push(k); html += `<div class="tile">${icons[k]}</div>`; });
+  }
+  strip.innerHTML = html;
+  strip.style.transform = 'translateY(0px)';
+});
+
+let lastMsgIndex = -1, spinning = false, pullsLeft = 3;
+const leverTrack = document.getElementById('leverTrack');
+const orbEl = document.getElementById('orb');
+const pullsLeftEl = document.getElementById('pullsLeft');
+const card = document.getElementById('card');
+const cardZh = document.getElementById('cardZh');
+const cardEn = document.getElementById('cardEn');
+const winBanner = document.getElementById('winBanner');
+
+function pickMessage(){
+  let idx;
+  do{ idx = Math.floor(Math.random()*messages.length); } while(idx===lastMsgIndex && messages.length>1);
+  lastMsgIndex = idx;
+  return messages[idx];
+}
+
+function spinReel(ri, duration, delay){
+  return new Promise(resolve=>{
+    const strip = reelStrips[ri], seq = sequences[ri];
+    const resetIdx = iconKeys.length; // 每次都先跳回同一個起點,確保滾動距離一致
+    const minIdx = seq.length - iconKeys.length - 1, maxIdx = seq.length - 2;
+    const landIdx = minIdx + Math.floor(Math.random()*(maxIdx-minIdx));
+    setTimeout(()=>{
+      strip.style.transition = 'none';
+      strip.style.transform = `translateY(-${resetIdx*TILE_H}px)`;
+      void strip.offsetHeight; // 強制重繪,讓瞬間歸位不被瀏覽器合併進下一個動畫
+      strip.style.transition = `transform ${duration}ms cubic-bezier(.13,.85,.2,1)`;
+      strip.style.transform = `translateY(-${landIdx*TILE_H}px)`;
+      const onEnd = ()=>{ strip.removeEventListener('transitionend', onEnd); resolve(seq[landIdx]); };
+      strip.addEventListener('transitionend', onEnd);
+    }, delay);
+  });
+}
+
+// ---------- gold dust win effect ----------
+let dustTimer = null;
+function spawnDust(){
+  const p = document.createElement('div');
+  p.className = 'dust-particle';
+  const size = 3 + Math.random()*4;
+  p.style.width = size+'px'; p.style.height = size+'px';
+  p.style.left = Math.random()*100+'vw';
+  p.style.setProperty('--drift', (Math.random()*80-40)+'px');
+  const dur = 4 + Math.random()*3;
+  p.style.animationDuration = dur+'s';
+  document.body.appendChild(p);
+  setTimeout(()=> p.remove(), dur*1000+200);
+}
+function triggerWin(){
+  winBanner.classList.add('show');
+  dustTimer = setInterval(spawnDust, 90);
+  const chuteItem = document.getElementById('chuteItem');
+  chuteItem.classList.remove('slide'); void chuteItem.offsetWidth; chuteItem.classList.add('slide');
+  setTimeout(()=>{
+    clearInterval(dustTimer);
+    winBanner.classList.remove('show');
+  }, 60000);
+}
+
+async function pull(){
+  if(spinning || pullsLeft<=0) return;
+  spinning = true; orbEl.style.pointerEvents = 'none';
+  card.classList.remove('show');
+  leverTrack.classList.add('pulled');
+  setTimeout(()=> leverTrack.classList.remove('pulled'), 380);
+
+  const results = await Promise.all([
+    spinReel(0, 1200, 0),
+    spinReel(1, 1500, 120),
+    spinReel(2, 1850, 220)
+  ]);
+
+  const [zh, en] = pickMessage();
+  cardZh.textContent = zh;
+  cardEn.textContent = en;
+  requestAnimationFrame(()=> card.classList.add('show'));
+
+  if(results[0]===results[1] && results[1]===results[2]){
+    triggerWin();
+  }
+
+  spinning = false;
+  pullsLeft -= 1;
+  if(pullsLeft>0){
+    pullsLeftEl.textContent = `今天還可以抽 ${pullsLeft} 次`;
+    orbEl.style.pointerEvents = 'auto';
+  }else{
+    pullsLeftEl.textContent = '今天的宇宙訊息抽完了,明天再回來看看';
+    orbEl.style.pointerEvents = 'none';
+    orbEl.style.opacity = '.5';
+  }
+}
+
+orbEl.addEventListener('click', pull);
+</script>
+
+</body>
+</html>
